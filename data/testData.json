@@ -195,8 +195,8 @@
     },
     {
       "rule": "list",
-      "pages": ["Register"],
-      "reason": "Password rules hint under the password field (#passwordHelp > ul): a <ul> nested directly in another <ul>. Shop markup, outside this suite."
+      "pages": ["Register", "Profile"],
+      "reason": "Password rules hint under the password fields (#passwordHelp > ul), on the register form and the profile's change-password fields: a <ul> nested directly in another <ul>. Shop markup, outside this suite."
     },
     {
       "rule": "button-name",
