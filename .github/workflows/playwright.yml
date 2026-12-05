@@ -69,7 +69,10 @@ jobs:
             echo "Waiting for MariaDB ($i/30)..."; sleep 2
           done
           docker compose exec -T laravel-api php artisan migrate:fresh --seed --force
+          # The commands above run as root and leave root-owned cache folders that PHP-FPM cannot write to.
+          docker compose exec -T -u root laravel-api sh -c 'chmod -R a+rwX storage bootstrap/cache'
           curl -fsS "$API_URL/status"
+          curl -fsS -o /dev/null "$API_URL/brands"
 
       - uses: actions/setup-node@v7
         with:
