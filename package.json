@@ -1,0 +1,53 @@
+{
+  "name": "practice-software-testing-playwright-e2e",
+  "version": "1.0.0",
+  "description": "End-to-end UI and API automation framework for the Practice Software Testing Toolshop (practicesoftwaretesting.com), using Playwright, TypeScript and the Page Object Model",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:webkit": "playwright test --project=webkit",
+    "test:mobile": "playwright test --project=mobile-chrome",
+    "test:api": "playwright test --project=api",
+    "test:ui": "playwright test --project=chromium --project=firefox --project=webkit --project=mobile-chrome",
+    "test:smoke": "playwright test --project=chromium --project=api --grep @smoke",
+    "test:headed": "playwright test --project=chromium --headed",
+    "test:open": "playwright test --ui",
+    "test:debug": "playwright test --project=chromium --debug",
+    "report": "playwright show-report",
+    "pretest:allure": "node -e \"require('fs').rmSync('allure-results', { recursive: true, force: true })\"",
+    "test:allure": "allure run -- npx playwright test",
+    "allure:generate": "allure generate ./allure-results",
+    "allure:open": "allure open",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "keywords": [
+    "playwright",
+    "e2e",
+    "api-testing",
+    "test-automation",
+    "page-object-model",
+    "typescript",
+    "toolshop",
+    "practicesoftwaretesting"
+  ],
+  "author": "Pubudu Gunawardhana",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "allure": "^3.33.0",
+    "allure-js-commons": "^3.15.0",
+    "allure-playwright": "^3.15.0",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.15.0",
+    "eslint-plugin-playwright": "^2.12.2",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.73.0"
+  }
+}

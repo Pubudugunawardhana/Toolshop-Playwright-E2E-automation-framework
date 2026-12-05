@@ -1,0 +1,93 @@
+name: Playwright E2E Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  # One run at a time: the site under test is a shared public demo, so keep the load modest.
+  group: pst-e2e
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the test framework
+        uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install the test framework
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      # The key includes the attempt, so a re-run can save its own history instead of failing on an existing key.
+      - name: Restore Allure history
+        uses: actions/cache/restore@v6
+        with:
+          path: allure-history
+          key: allure-history-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: allure-history-
+
+      - name: Type-check and lint
+        run: npm run typecheck && npm run lint
+
+      # No secrets needed: the shop is public and every test registers its own customers.
+      - name: Run Playwright tests
+        run: npx playwright test
+
+      - name: Generate Allure report
+        if: ${{ !cancelled() }}
+        run: npx allure generate ./allure-results
+
+      - name: Save Allure history
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v6
+        with:
+          path: allure-history
+          key: allure-history-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Upload Playwright HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ github.run_attempt }}
+          path: playwright-report/
+          retention-days: 30
+
+      - name: Upload Allure report for GitHub Pages
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          # One name per attempt: a re-run would otherwise leave two "github-pages" artifacts and the deploy fails.
+          name: github-pages-${{ github.run_attempt }}
+          path: allure-report
+
+  deploy-report:
+    needs: test
+    if: ${{ always() && needs.test.result != 'cancelled' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Allure report to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

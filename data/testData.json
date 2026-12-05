@@ -1,0 +1,160 @@
+{
+  "products": {
+    "pliers": "Combination Pliers",
+    "cheapPliers": "Pliers",
+    "hammer": "Thor Hammer"
+  },
+
+  "navLinks": [
+    { "title": "Home", "link": "home", "url": "/$", "check": "product grid" },
+    { "title": "Contact", "link": "contact", "url": "/contact$", "check": "contact form" },
+    { "title": "Sign in", "link": "signIn", "url": "/auth/login$", "check": "login form" }
+  ],
+
+  "categoryPages": [
+    { "menuItem": "Hand Tools", "slug": "hand-tools", "title": "Category: Hand Tools" },
+    { "menuItem": "Power Tools", "slug": "power-tools", "title": "Category: Power Tools" }
+  ],
+
+  "languages": [{ "code": "DE", "home": "Start", "contact": "Kontakt", "signIn": "Einloggen" }],
+
+  "searchTerms": ["pliers", "hammer", "saw"],
+  "searchNoResults": "zzz-no-such-tool",
+
+  "sortScenarios": [
+    { "label": "Name (A - Z)", "by": "name", "order": "asc" },
+    { "label": "Name (Z - A)", "by": "name", "order": "desc" },
+    { "label": "Price (Low - High)", "by": "price", "order": "asc" },
+    { "label": "Price (High - Low)", "by": "price", "order": "desc" }
+  ],
+
+  "categoryFilter": "Hammer",
+  "brandFilter": "MightyCraft Hardware",
+
+  "paymentScenarios": [
+    { "method": "cash-on-delivery", "details": {} },
+    {
+      "method": "bank-transfer",
+      "details": { "bank_name": "Test Bank", "account_name": "Test Customer", "account_number": "1234567890" }
+    },
+    {
+      "method": "credit-card",
+      "details": {
+        "credit_card_number": "4111-1111-1111-1111",
+        "expiration_date": "12/2030",
+        "cvv": "123",
+        "card_holder_name": "Test Customer"
+      }
+    },
+    { "method": "buy-now-pay-later", "details": { "monthly_installments": "6" } },
+    { "method": "gift-card", "details": { "gift_card_number": "ABCD1234EFGH5678", "validation_code": "1234" } }
+  ],
+
+  "invalidCardScenario": {
+    "details": { "credit_card_number": "1234", "expiration_date": "13/2020", "cvv": "123", "card_holder_name": "Test" },
+    "errors": ["Invalid card number format.", "Invalid date format. Use MM/YYYY."]
+  },
+
+  "registerFieldErrorScenarios": [
+    {
+      "title": "an empty first name",
+      "overrides": { "first_name": "" },
+      "field": "first-name",
+      "error": "First name is required"
+    },
+    {
+      "title": "an invalid email",
+      "overrides": { "email": "not-an-email" },
+      "field": "email",
+      "error": "Email format is invalid"
+    },
+    {
+      "title": "a password that is too short",
+      "overrides": { "password": "abc" },
+      "field": "password",
+      "error": "Password must be minimal 6 characters long."
+    },
+    {
+      "title": "an empty phone number",
+      "overrides": { "phone": "" },
+      "field": "phone",
+      "error": "Phone is required."
+    }
+  ],
+
+  "registerApiErrorScenarios": [
+    {
+      "title": "an email that already has an account",
+      "overrides": { "email": "customer@practicesoftwaretesting.com" },
+      "error": "A customer with this email address already exists."
+    },
+    {
+      "title": "a customer under 18",
+      "overrides": { "dob": "2015-01-01" },
+      "error": "Customer must be 18 years old."
+    }
+  ],
+
+  "loginErrorScenarios": [
+    {
+      "title": "empty fields",
+      "email": "",
+      "password": "",
+      "errors": { "email": "Email is required", "password": "Password is required" }
+    },
+    {
+      "title": "an invalid email format",
+      "email": "not-an-email",
+      "password": "x",
+      "errors": { "email": "Email format is invalid" }
+    },
+    {
+      "title": "an unknown email",
+      "email": "nobody.here@pst-e2e.test",
+      "password": "Pst#2026Secure!x",
+      "errors": { "login": "Invalid email or password" }
+    }
+  ],
+
+  "contactMessage": {
+    "firstName": "Test",
+    "lastName": "Customer",
+    "subject": "webmaster",
+    "message": "Hello! This is an automated end-to-end test message. Please ignore it, thank you."
+  },
+
+  "contactErrorScenarios": [
+    {
+      "title": "an empty form",
+      "overrides": { "firstName": "", "lastName": "", "email": "", "subject": "", "message": "" },
+      "errors": {
+        "first-name": "First name is required",
+        "last-name": "Last name is required",
+        "email": "Email is required",
+        "subject": "Subject is required",
+        "message": "Message is required"
+      }
+    },
+    {
+      "title": "an invalid email",
+      "overrides": { "email": "not-an-email" },
+      "errors": { "email": "Email format is invalid" }
+    },
+    {
+      "title": "a message under 50 characters",
+      "overrides": { "message": "Too short" },
+      "errors": { "message": "Message must be minimal 50 characters" }
+    }
+  ],
+
+  "messages": {
+    "addedToCart": "Product added to shopping cart.",
+    "quantityUpdated": "Product quantity updated.",
+    "productDeleted": "Product deleted.",
+    "addedToFavorites": "Product added to your favorites list.",
+    "noProducts": "There are no products found.",
+    "profileUpdated": "Your profile is successfully updated!",
+    "contactSent": "Thanks for your message! We will contact you shortly.",
+    "accountLocked": "Account locked, too many failed attempts. Please contact the administrator."
+  }
+}
