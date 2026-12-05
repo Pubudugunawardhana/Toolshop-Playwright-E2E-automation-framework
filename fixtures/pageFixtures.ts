@@ -1,6 +1,9 @@
 import { test as base } from '@playwright/test';
 import { AddressApi } from '../api/AddressApi';
+import { CartsApi } from '../api/CartsApi';
 import { CatalogApi } from '../api/CatalogApi';
+import { FavoritesApi } from '../api/FavoritesApi';
+import { InvoicesApi } from '../api/InvoicesApi';
 import { ProductsApi } from '../api/ProductsApi';
 import { UsersApi } from '../api/UsersApi';
 import { AccountPage } from '../pages/AccountPage';
@@ -37,6 +40,9 @@ export type Apis = {
   productsApi: ProductsApi;
   catalogApi: CatalogApi;
   addressApi: AddressApi;
+  cartsApi: CartsApi;
+  favoritesApi: FavoritesApi;
+  invoicesApi: InvoicesApi;
 };
 
 /**
@@ -107,6 +113,15 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   },
   addressApi: async ({ request }, use) => {
     await use(new AddressApi(request));
+  },
+  cartsApi: async ({ request }, use) => {
+    await use(new CartsApi(request));
+  },
+  favoritesApi: async ({ request }, use) => {
+    await use(new FavoritesApi(request));
+  },
+  invoicesApi: async ({ request }, use) => {
+    await use(new InvoicesApi(request));
   },
 
   homePage: async ({ page }, use) => {

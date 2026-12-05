@@ -31,6 +31,30 @@
   "categoryFilter": "Hammer",
   "brandFilter": "MightyCraft Hardware",
 
+  "unknownId": "01NOTAREALID00000000000000",
+
+  "cartErrorScenarios": [
+    {
+      "title": "an unknown product",
+      "unknownProduct": true,
+      "quantity": 1,
+      "field": "product_id",
+      "message": "The selected product id is invalid."
+    },
+    {
+      "title": "a quantity of 0",
+      "quantity": 0,
+      "field": "quantity",
+      "message": "The quantity field must be at least 1."
+    },
+    {
+      "title": "a quantity of 100",
+      "quantity": 100,
+      "field": "quantity",
+      "message": "The quantity field must not be greater than 99."
+    }
+  ],
+
   "paymentScenarios": [
     { "method": "cash-on-delivery", "details": {} },
     {
