@@ -34,9 +34,42 @@ jobs:
     outputs:
       # Only full runs publish to GitHub Pages, so a filtered debug run never replaces the full report.
       publish: ${{ steps.scope.outputs.publish }}
+    # CI tests its own copy of the Toolshop: the public site sits behind a Cloudflare bot check that
+    # GitHub-hosted runners do not pass. A local copy also keeps the load off the shared demo.
+    env:
+      SPRINT: sprint5
+      DISABLE_LOGGING: 'true'
+      BASE_URL: http://localhost:4200
+      API_URL: http://localhost:8091
     steps:
       - name: Check out the test framework
         uses: actions/checkout@v7
+
+      # Pinned, so a change in the Toolshop project cannot break the suite without a commit here.
+      - name: Check out the Toolshop app
+        uses: actions/checkout@v7
+        with:
+          repository: testsmith-io/practice-software-testing
+          ref: d397d9c627691b186497e218436934c196288059
+          path: toolshop
+
+      - name: Start the Toolshop containers
+        working-directory: toolshop
+        run: docker compose -f docker-compose.yml up -d --build
+
+      - name: Install the API dependencies
+        working-directory: toolshop
+        run: docker compose exec -T -u root laravel-api composer install --no-dev --optimize-autoloader --ignore-platform-req=ext-ffi
+
+      - name: Create and seed the database
+        working-directory: toolshop
+        run: |
+          for i in $(seq 1 30); do
+            docker compose exec -T mariadb mysqladmin ping -h localhost -u root -proot --silent && break
+            echo "Waiting for MariaDB ($i/30)..."; sleep 2
+          done
+          docker compose exec -T laravel-api php artisan migrate:fresh --seed --force
+          curl -fsS "$API_URL/status"
 
       - uses: actions/setup-node@v7
         with:
@@ -60,6 +93,17 @@ jobs:
       - name: Type-check and lint
         run: npm run typecheck && npm run lint
 
+      # The UI container installs its packages and compiles the Angular app after it starts.
+      - name: Wait for the Toolshop UI
+        working-directory: toolshop
+        run: |
+          for i in $(seq 1 90); do
+            curl -fsS -o /dev/null "$BASE_URL" && echo "UI is up" && exit 0
+            echo "Waiting for the UI ($i/90)..."; sleep 5
+          done
+          docker compose logs --tail=100 angular-ui
+          exit 1
+
       - name: Decide what to run
         id: scope
         env:
@@ -81,6 +125,11 @@ jobs:
           if [ "$PROJECT" != "all" ]; then args+=(--project="$PROJECT"); fi
           if [ -n "$GREP" ]; then args+=(--grep="$GREP"); fi
           npx playwright test "${args[@]}"
+
+      - name: Show Toolshop logs
+        if: ${{ failure() }}
+        working-directory: toolshop
+        run: docker compose logs --tail=200 laravel-api web
 
       - name: Generate Allure report
         if: ${{ !cancelled() }}

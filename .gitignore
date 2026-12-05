@@ -8,3 +8,6 @@ node_modules/
 /allure-report/
 /allure-history/
 .env
+
+# Toolshop app checked out by CI
+toolshop/
