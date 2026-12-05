@@ -226,20 +226,23 @@ These behaviours, found by probing the live site, shaped the framework's design:
 
 ## ⚙️ CI/CD
 
-Every push and pull request to `main` / `master` runs the full pipeline. It can also be started by hand from the **Actions** tab (`workflow_dispatch`).
+Every push and pull request to `main` / `master` runs the full pipeline.
 
 ```mermaid
 flowchart LR
-    A[push / PR] --> B[npm ci + browsers]
-    B --> C[typecheck + lint]
+    A[push / PR] --> T[🐳 Toolshop in Docker<br/>API + UI + MariaDB, seeded]
+    A --> B[npm ci + browsers]
+    T --> C[typecheck + lint]
+    B --> C
     C --> D[playwright test<br/>all browsers + mobile + API]
     D --> E[Allure report + history cache]
     E --> F[🌐 GitHub Pages]
     D --> G[📦 HTML report artifact]
 ```
 
-- Runs one at a time, because the site under test is a shared public demo.
-- 2 workers and 2 retries on CI. No secrets are needed.
+- **CI tests its own copy of the Toolshop.** The public site sits behind a Cloudflare bot check that GitHub-hosted runners don't pass, so the workflow starts the open-source [testsmith-io/practice-software-testing](https://github.com/testsmith-io/practice-software-testing) app in Docker (pinned to one commit) and points `BASE_URL` / `API_URL` at it. Locally, the suite runs against the public site by default.
+- **Run it by hand** from the **Actions** tab (_Run workflow_). You can pick one Playwright project and a `grep` pattern (for example `TC26|TC28`) to rerun only a few tests. Filtered runs don't publish to GitHub Pages.
+- Runs one at a time, with 2 workers and 2 retries. No secrets are needed.
 - The latest Allure report is published at **[pubudugunawardhana.github.io/Toolshop-Playwright-E2E-automation-framework](https://pubudugunawardhana.github.io/Toolshop-Playwright-E2E-automation-framework/)**.
 
 ## ✍️ Writing new tests
