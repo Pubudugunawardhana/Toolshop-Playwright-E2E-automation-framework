@@ -6,6 +6,16 @@ on:
   pull_request:
     branches: [main, master]
   workflow_dispatch:
+    inputs:
+      project:
+        description: Playwright project to run
+        type: choice
+        options: [all, chromium, firefox, webkit, mobile-chrome, api]
+        default: all
+      grep:
+        description: Only run tests whose title matches this pattern (e.g. "TC26|TC28"). Leave empty for all.
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -20,7 +30,10 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
+    outputs:
+      # Only full runs publish to GitHub Pages, so a filtered debug run never replaces the full report.
+      publish: ${{ steps.scope.outputs.publish }}
     steps:
       - name: Check out the test framework
         uses: actions/checkout@v7
@@ -47,9 +60,27 @@ jobs:
       - name: Type-check and lint
         run: npm run typecheck && npm run lint
 
+      - name: Decide what to run
+        id: scope
+        env:
+          PROJECT: ${{ inputs.project || 'all' }}
+          GREP: ${{ inputs.grep }}
+        run: |
+          if [ "$PROJECT" = "all" ] && [ -z "$GREP" ]; then publish=true; else publish=false; fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
       # No secrets needed: the shop is public and every test registers its own customers.
+      # The step has its own limit, below the job's, so a slow run fails here and the reports are still built.
       - name: Run Playwright tests
-        run: npx playwright test
+        timeout-minutes: 75
+        env:
+          PROJECT: ${{ inputs.project || 'all' }}
+          GREP: ${{ inputs.grep }}
+        run: |
+          args=()
+          if [ "$PROJECT" != "all" ]; then args+=(--project="$PROJECT"); fi
+          if [ -n "$GREP" ]; then args+=(--grep="$GREP"); fi
+          npx playwright test "${args[@]}"
 
       - name: Generate Allure report
         if: ${{ !cancelled() }}
@@ -71,7 +102,7 @@ jobs:
           retention-days: 30
 
       - name: Upload Allure report for GitHub Pages
-        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && steps.scope.outputs.publish == 'true' }}
         uses: actions/upload-pages-artifact@v5
         with:
           # One name per attempt: a re-run would otherwise leave two "github-pages" artifacts and the deploy fails.
@@ -80,7 +111,7 @@ jobs:
 
   deploy-report:
     needs: test
-    if: ${{ always() && needs.test.result != 'cancelled' && github.event_name != 'pull_request' }}
+    if: ${{ always() && needs.test.result != 'cancelled' && github.event_name != 'pull_request' && needs.test.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
