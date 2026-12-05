@@ -21,6 +21,8 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  # For the test summary comment on pull requests.
+  pull-requests: write
 
 concurrency:
   # One run at a time: the site under test is a shared public demo, so keep the load modest.
@@ -128,6 +130,20 @@ jobs:
           if [ "$PROJECT" != "all" ]; then args+=(--project="$PROJECT"); fi
           if [ -n "$GREP" ]; then args+=(--grep="$GREP"); fi
           npx playwright test "${args[@]}"
+
+      # Totals, a row per project and the failed and flaky tests, on the run's summary page.
+      - name: Test summary
+        if: ${{ !cancelled() }}
+        run: node scripts/ci-summary.mjs
+
+      # One comment per pull request, updated on every run. Pull requests from forks get a read-only token, so
+      # they only get the job summary.
+      - name: Comment the test summary on the pull request
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file results/summary.md --edit-last --create-if-none
 
       - name: Show Toolshop logs
         if: ${{ failure() }}
