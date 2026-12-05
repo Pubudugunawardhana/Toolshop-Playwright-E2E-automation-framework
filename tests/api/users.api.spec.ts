@@ -1,6 +1,6 @@
 import { test, expect } from '../../fixtures/pageFixtures';
-import { expectJson } from '../../api/ApiClient';
-import type { LoginResponse, UserProfile } from '../../api/types';
+import { expectValid } from '../../api/ApiClient';
+import { ApiMessageSchema, LoginResponseSchema, UserProfileSchema } from '../../api/schemas';
 import { labelTest, Severity } from '../../utils/allure';
 import { newCustomer } from '../../utils/testUser';
 
@@ -9,14 +9,15 @@ test.describe('Users API', { tag: '@api' }, () => {
     await labelTest({ feature: 'Users API', story: 'Register', severity: Severity.BLOCKER });
     const customer = newCustomer('api');
 
-    const created = await expectJson<UserProfile>(await usersApi.register(customer), 201);
+    const response = await usersApi.register(customer);
+    const created = await expectValid(response, UserProfileSchema, 201);
     expect(created).toMatchObject({
-      id: expect.any(String),
       email: customer.email,
       first_name: customer.first_name,
       last_name: customer.last_name,
     });
-    expect(created, 'the password is never sent back').not.toHaveProperty('password');
+    // The schema drops fields it does not know, so look at the raw body for this one.
+    expect(await response.json(), 'the password is never sent back').not.toHaveProperty('password');
 
     const duplicate = await usersApi.register(customer);
     expect(duplicate.status()).toBe(409);
@@ -28,12 +29,10 @@ test.describe('Users API', { tag: '@api' }, () => {
     const customer = newCustomer('api');
     await usersApi.registerOrFail(customer);
 
-    const login = await expectJson<LoginResponse>(await usersApi.login(customer.email, customer.password));
-    expect(login.token_type).toBe('bearer');
+    const login = await expectValid(await usersApi.login(customer.email, customer.password), LoginResponseSchema);
     expect(login.access_token.split('.'), 'a JWT has three parts').toHaveLength(3);
-    expect(login.expires_in).toBeGreaterThan(0);
 
-    const me = await expectJson<UserProfile>(await usersApi.me(login.access_token));
+    const me = await expectValid(await usersApi.me(login.access_token), UserProfileSchema);
     expect(me).toMatchObject({ email: customer.email, first_name: customer.first_name });
   });
 
@@ -46,7 +45,6 @@ test.describe('Users API', { tag: '@api' }, () => {
     expect(wrong.status()).toBe(401);
     expect(await wrong.json()).not.toHaveProperty('access_token');
 
-    const anonymous = await usersApi.me();
-    expect(anonymous.status()).toBe(401);
+    await expectValid(await usersApi.me(), ApiMessageSchema, 401);
   });
 });

@@ -1,5 +1,6 @@
-import { ApiClient, expectJson } from './ApiClient';
-import type { LoginResponse, UserProfile } from './types';
+import { ApiClient, expectValid } from './ApiClient';
+import { LoginResponseSchema, UserProfileSchema } from './schemas';
+import type { UserProfile } from './types';
 import type { Customer } from '../utils/testUser';
 
 /** /users endpoints. */
@@ -18,12 +19,12 @@ export class UsersApi extends ApiClient {
 
   /** Registers the customer and fails the test straight away if the API refuses. */
   async registerOrFail(customer: Customer): Promise<UserProfile> {
-    return expectJson<UserProfile>(await this.register(customer), 201);
+    return expectValid(await this.register(customer), UserProfileSchema, 201);
   }
 
   /** A fresh JWT for the customer. Tokens are short-lived (5 minutes), so get one per test. */
   async token(email: string, password: string): Promise<string> {
-    const body = await expectJson<LoginResponse>(await this.login(email, password));
+    const body = await expectValid(await this.login(email, password), LoginResponseSchema);
     return body.access_token;
   }
 }

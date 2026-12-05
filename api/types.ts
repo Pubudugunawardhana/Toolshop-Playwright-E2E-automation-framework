@@ -1,8 +1,24 @@
 import type { BrowserContextOptions } from '@playwright/test';
+import type { z } from 'zod';
+import type {
+  BrandSchema,
+  CartItemSchema,
+  CartSchema,
+  CategorySchema,
+  FavoriteSchema,
+  FavoriteWithProductSchema,
+  InvoiceCreatedSchema,
+  InvoiceSchema,
+  LoginResponseSchema,
+  ProductSchema,
+  SuggestedAddressSchema,
+  UserProfileSchema,
+} from './schemas';
 
 /** A storage state object (cookies + localStorage), as `test.use({ storageState })` accepts it. */
 export type StorageState = Exclude<BrowserContextOptions['storageState'], string | undefined>;
 
+/** Laravel's paginated list; validated at run time by `paginated(itemSchema)` in schemas.ts. */
 export type Paginated<T> = {
   current_page: number;
   data: T[];
@@ -13,28 +29,19 @@ export type Paginated<T> = {
   total: number;
 };
 
-export type Brand = { id: string; name: string; slug: string };
-
-export type Category = {
-  id: string;
-  name: string;
-  slug: string;
-  parent_id: string | null;
-  sub_categories?: Category[];
-};
-
-export type Product = {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  in_stock: boolean;
-  is_rental: boolean;
-  is_location_offer: boolean;
-  co2_rating?: string;
-  category: Pick<Category, 'id' | 'name' | 'slug'>;
-  brand: Pick<Brand, 'id' | 'name'>;
-};
+// Response types, inferred from the schemas the responses are checked against.
+export type Brand = z.infer<typeof BrandSchema>;
+export type Category = z.infer<typeof CategorySchema>;
+export type Product = z.infer<typeof ProductSchema>;
+export type LoginResponse = z.infer<typeof LoginResponseSchema>;
+export type UserProfile = z.infer<typeof UserProfileSchema>;
+export type SuggestedAddress = z.infer<typeof SuggestedAddressSchema>;
+export type Cart = z.infer<typeof CartSchema>;
+export type CartItem = z.infer<typeof CartItemSchema>;
+export type Favorite = z.infer<typeof FavoriteSchema>;
+export type FavoriteWithProduct = z.infer<typeof FavoriteWithProductSchema>;
+export type InvoiceCreated = z.infer<typeof InvoiceCreatedSchema>;
+export type Invoice = z.infer<typeof InvoiceSchema>;
 
 export type ProductQuery = {
   page?: number;
@@ -46,14 +53,14 @@ export type ProductQuery = {
   between?: string;
 };
 
-export type LoginResponse = { access_token: string; token_type: string; expires_in: number };
-
-export type UserProfile = {
-  id: string;
-  first_name: string;
-  last_name: string;
-  email: string;
-  phone: string | null;
-  dob: string | null;
-  address: Record<string, string | null>;
+/** The body of POST /invoices. */
+export type OrderRequest = {
+  cart_id: string;
+  payment_method: 'cash-on-delivery' | 'bank-transfer' | 'credit-card' | 'buy-now-pay-later' | 'gift-card';
+  payment_details: Record<string, string>;
+  billing_street: string;
+  billing_city: string;
+  billing_state: string;
+  billing_country: string;
+  billing_postal_code: string;
 };
