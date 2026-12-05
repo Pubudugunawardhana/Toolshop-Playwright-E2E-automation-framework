@@ -180,5 +180,23 @@
     "profileUpdated": "Your profile is successfully updated!",
     "contactSent": "Thanks for your message! We will contact you shortly.",
     "accountLocked": "Account locked, too many failed attempts. Please contact the administrator."
-  }
+  },
+
+  "a11yKnownIssues": [
+    {
+      "rule": "label-content-name-mismatch",
+      "pages": ["*"],
+      "reason": "Nav bar language button (#language): its aria-label \"Select language\" does not contain its visible text \"EN\". Shop markup, outside this suite."
+    },
+    {
+      "rule": "list",
+      "pages": ["Home", "Category"],
+      "reason": "Product sidebar category filter: a <ul> nested directly in another <ul>, without an <li> around it. Shop markup, outside this suite."
+    },
+    {
+      "rule": "button-name",
+      "pages": ["Login"],
+      "reason": "Login form show/hide password toggle: an icon-only button with no accessible name. Shop markup, outside this suite."
+    }
+  ]
 }

@@ -14,7 +14,13 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 2 : 4,
-  reporter: [['list'], ['html', { open: 'never' }], ['allure-playwright', { resultsDir: 'allure-results' }]],
+  reporter: [
+    ['list'],
+    ['html', { open: 'never' }],
+    ['allure-playwright', { resultsDir: 'allure-results' }],
+    // On CI: failures as annotations on the run, and a JSON file that scripts/ci-summary.mjs turns into the job summary.
+    ...(process.env.CI ? ([['github'], ['json', { outputFile: 'results/results.json' }]] as const) : []),
+  ],
 
   use: {
     baseURL: env.baseURL,
@@ -31,7 +37,8 @@ export default defineConfig({
 
   projects: [
     // Browser specs. Each spec picks its session with test.use({ session }); see fixtures/pageFixtures.ts.
-    // Desktop projects leave out @mobile-only tests (phone-only UI such as the menu button).
+    // Desktop projects leave out @mobile-only tests (phone-only UI such as the menu button). Accessibility scans
+    // (@a11y) run on Chromium only: axe checks the page markup, which does not depend on the browser engine.
     {
       name: 'chromium',
       testDir: './tests/ui',
@@ -42,13 +49,13 @@ export default defineConfig({
       name: 'firefox',
       testDir: './tests/ui',
       use: { ...devices['Desktop Firefox'] },
-      grepInvert: /@mobile-only/,
+      grepInvert: /@mobile-only|@a11y/,
     },
     {
       name: 'webkit',
       testDir: './tests/ui',
       use: { ...devices['Desktop Safari'] },
-      grepInvert: /@mobile-only/,
+      grepInvert: /@mobile-only|@a11y/,
     },
     {
       name: 'mobile-chrome',
