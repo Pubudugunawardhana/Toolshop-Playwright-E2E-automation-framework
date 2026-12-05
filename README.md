@@ -1,82 +1,160 @@
 <div align="center">
 
-# Practice Software Testing – Playwright E2E Automation Framework
+# 🛠️ Toolshop · Playwright E2E Automation Framework
 
-End-to-end UI and REST API tests for the **Toolshop** demo at [practicesoftwaretesting.com](https://practicesoftwaretesting.com/): an Angular web shop backed by a Laravel REST API.
+**End-to-end UI and REST API test automation for the [Practice Software Testing](https://practicesoftwaretesting.com/) Toolshop:<br/>an Angular web shop backed by a Laravel REST API.**
+
+[![Playwright E2E Tests](https://github.com/Pubudugunawardhana/Toolshop-Playwright-E2E-automation-framework/actions/workflows/playwright.yml/badge.svg)](https://github.com/Pubudugunawardhana/Toolshop-Playwright-E2E-automation-framework/actions/workflows/playwright.yml)
+[![Allure Report](https://img.shields.io/badge/Allure_Report-live-FF7E3E?logo=qameta&logoColor=white)](https://pubudugunawardhana.github.io/Toolshop-Playwright-E2E-automation-framework/)
 
 ![Playwright](https://img.shields.io/badge/Playwright-1.65-2EAD33?logo=playwright&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
-![Allure](https://img.shields.io/badge/Allure-3-orange?logo=qameta&logoColor=white)
-[![License: All rights reserved](https://img.shields.io/badge/License-All_rights_reserved-red)](LICENSE)
+![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.18-5FA04E?logo=nodedotjs&logoColor=white)
+![ESLint](https://img.shields.io/badge/ESLint-10-4B32C3?logo=eslint&logoColor=white)
+![Prettier](https://img.shields.io/badge/Prettier-3-F7B93E?logo=prettier&logoColor=black)
+[![License](https://img.shields.io/badge/License-All_rights_reserved-red)](LICENSE)
+
+[**📊 Live report**](https://pubudugunawardhana.github.io/Toolshop-Playwright-E2E-automation-framework/) ·
+[**🚀 Quick start**](#-quick-start) ·
+[**🧪 Coverage**](#-test-coverage) ·
+[**🏗️ Architecture**](#️-architecture) ·
+[**⚙️ CI/CD**](#️-cicd)
 
 </div>
 
 ---
 
-## Contents
+## 📈 At a glance
 
-- [Highlights](#highlights)
-- [How it works](#how-it-works)
-- [Test coverage](#test-coverage)
-- [Quick start](#quick-start)
-- [Commands](#commands)
-- [Project structure](#project-structure)
-- [CI/CD](#cicd)
-- [Writing new tests](#writing-new-tests)
-- [Debugging](#debugging)
-- [License](#license)
+<div align="center">
 
-## Highlights
+|       🧪 Test cases       |    ▶️ Tests per run     |                      🌐 Projects                      |   🔐 Secrets needed   |
+| :-----------------------: | :---------------------: | :---------------------------------------------------: | :-------------------: |
+| **43**<br/>33 UI · 10 API | **179**<br/>data-driven | **5**<br/>Chromium · Firefox · WebKit · Pixel 7 · API | **0**<br/>public shop |
 
-|                              |                                                                                                                                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Page Object Model**        | One class per page in `pages/`, with locators as properties and no assertions inside. Shared widgets (nav bar, product grid, filters, pagination, toasts) live in `components/`.     |
-| **Typed custom fixtures**    | `test.extend()` hands each test ready-made page objects and API clients: `async ({ homePage, cartPage, productsApi }) => …`.                                                         |
-| **UI + API in one suite**    | An API layer in `api/` drives the public REST API. UI tests use it for fast setup (registering customers, looking products up by name), and `tests/api/` tests the API itself.       |
-| **Stable `data-test` hooks** | The shop tags its elements with `data-test`, so the config sets `testIdAttribute: 'data-test'` and locators read `getByTestId('add-to-cart')`.                                       |
-| **Isolated test data**       | Every worker registers its own customer through the API, and tests that change account data get a brand-new one. Nothing touches the published demo accounts or other people's data. |
-| **Fresh sign-in per test**   | The shop's tokens live only 5 minutes, so instead of a saved session each test gets a fresh token from the API, put straight into the browser's `localStorage`.                      |
-| **Data-driven tests**        | Search terms, sort orders, payment methods and form errors all come from `data/testData.json`.                                                                                       |
-| **Cross-browser + mobile**   | Chromium, Firefox, WebKit, plus a Pixel 7 project for `@mobile` / `@smoke` tests.                                                                                                    |
-| **Allure 3 + HTML reports**  | Each test is labelled with epic, feature, story and severity, broken into `test.step` blocks, and history is kept between runs.                                                      |
-| **CI/CD**                    | GitHub Actions type-checks, lints, runs everything and publishes the Allure report to GitHub Pages. No secrets needed.                                                               |
+</div>
 
-## How it works
+## ✨ Features
 
-```mermaid
-flowchart LR
-    A[npx playwright test] --> W[worker starts<br/>registers its own customer via API]
-    W --> S{session option}
-    S -->|customer / fresh-customer| T[API login → token<br/>into localStorage]
-    S -->|signed-out| E[empty storage]
-    T --> U[chromium · firefox · webkit · mobile-chrome]
-    E --> U
-    A --> API[api project<br/>no browser]
+- **🧱 Page Object Model:** one class per page in `pages/`, with locators as properties and no assertions inside. Shared widgets (nav bar, product grid, filters, pagination, toasts) live in `components/`.
+- **🧩 Typed custom fixtures:** `test.extend()` hands each test ready-made page objects and API clients, for example `async ({ homePage, cartPage, productsApi }) => …`.
+- **🔀 UI + API in one suite:** the API layer in `api/` drives the public REST API. UI tests use it for fast setup (registering customers, looking products up by name), and `tests/api/` tests the API itself.
+- **🎯 Stable `data-test` locators:** the config sets `testIdAttribute: 'data-test'`, so locators read `getByTestId('add-to-cart')`.
+- **🧼 Isolated test data:** every worker registers its own customer through the API, and tests that change account data get a brand-new one. The suite never changes the published demo accounts or anyone else's data.
+- **🔑 Fresh sign-in per test:** the shop's tokens expire after 5 minutes, so each test gets a new token from the API, written straight into the browser's `localStorage`.
+- **📋 Data-driven:** search terms, sort orders, payment methods and form errors all come from `data/testData.json`.
+- **📱 Cross-browser + mobile:** Chromium, Firefox and WebKit, plus a Pixel 7 project for `@mobile` and `@smoke` tests.
+- **📊 Allure 3 reporting:** each test is labelled with epic, feature, story and severity, broken into `test.step` blocks, and history is kept between runs.
+- **🤖 CI/CD:** GitHub Actions type-checks, lints, runs every project and publishes the Allure report to GitHub Pages.
+
+## 🧰 Tech stack
+
+| Area              | Tools                                                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Test runner       | [Playwright Test](https://playwright.dev/) (UI + `APIRequestContext`)                                                                             |
+| Language          | TypeScript 6 (strict)                                                                                                                             |
+| Reporting         | Allure 3 · Playwright HTML report · traces and screenshots                                                                                        |
+| Code quality      | ESLint 10 + `eslint-plugin-playwright` · Prettier · `tsc --noEmit`                                                                                |
+| CI/CD             | GitHub Actions → GitHub Pages                                                                                                                     |
+| System under test | [practicesoftwaretesting.com](https://practicesoftwaretesting.com/) · [api.practicesoftwaretesting.com](https://api.practicesoftwaretesting.com/) |
+
+## 🚀 Quick start
+
+> **Requires** Node.js 22.18 or newer (the Allure 3 CLI needs it).
+
+```bash
+# 1. Clone
+git clone https://github.com/Pubudugunawardhana/Toolshop-Playwright-E2E-automation-framework.git
+cd Toolshop-Playwright-E2E-automation-framework
+
+# 2. Install dependencies and browsers
+npm install
+npx playwright install
+
+# 3. Run
+npm run test:smoke       # quick check: @smoke on Chromium + API
+npm run test:chromium    # the full UI suite on one browser
+npm test                 # everything (179 tests, about 9 min)
 ```
+
+No configuration is needed because the shop is public. To point the suite at another Toolshop, for example a local Docker copy of [testsmith-io/practice-software-testing](https://github.com/testsmith-io/practice-software-testing), copy `.env.example` to `.env` and change `BASE_URL` and `API_URL`.
+
+## ⌨️ Commands
+
+| Command                                                  | What it does                                   |
+| -------------------------------------------------------- | ---------------------------------------------- |
+| `npm test`                                               | Everything: all browsers, mobile and the API   |
+| `npm run test:chromium` / `test:firefox` / `test:webkit` | One browser                                    |
+| `npm run test:mobile`                                    | Pixel 7: `@mobile` and `@smoke` tests          |
+| `npm run test:api`                                       | REST API tests only (no browser)               |
+| `npm run test:ui`                                        | All browser projects, no API project           |
+| `npm run test:smoke`                                     | `@smoke` tests on Chromium plus the API smoke  |
+| `npm run test:headed` / `test:open` / `test:debug`       | Watch, explore (UI mode) or step through tests |
+| `npm run report`                                         | Open the Playwright HTML report                |
+| `npm run test:allure` → `npm run allure:open`            | Run with Allure and open the report            |
+| `npm run typecheck` / `npm run lint` / `npm run format`  | Code quality                                   |
+
+## 🏗️ Architecture
 
 ```mermaid
 flowchart TD
     T[tests/ui/*.spec.ts] --> FX[fixtures/pageFixtures.ts<br/>pages + API clients + session]
-    T --> FL[fixtures/flows.ts<br/>shared journeys]
-    TA[tests/api/*.spec.ts] --> FX
-    FX --> P[pages/*]
+    T --> FL[fixtures/flows.ts<br/>shared journeys + assertions]
+    TA[tests/api/*.api.spec.ts] --> FX
+    FX --> P[pages/*<br/>BasePage → ProductListPage → …]
     P --> C[components/*<br/>NavBar · ProductGrid · ProductFilters · Pagination · Toast]
     FX --> API[api/*<br/>Users · Products · Catalog · Address]
     T --> D[data/testData.json]
     T --> U[utils/<br/>env · testUser · price · sorting · allure]
 ```
 
-**Things worth knowing about the shop:**
+**How a test gets its session**
 
-- **The data resets.** The public site wipes and re-seeds its database from time to time, and every product ID changes when it does. Tests therefore look products up by name (`productsApi.findByName`), never by a hard-coded ID.
-- **Asynchronous grid.** Sorting, filtering and searching reload the products from the API. The filter actions wait for that response, then for the marker the shop sets when it has re-rendered (`sorting_completed`, `filter_completed`, `search_completed`).
-- **Postcode lookup.** Once country, postcode and house number are filled in, the address forms look the address up and overwrite street, city and state. The order API only accepts that suggested address, so the checkout flow enters those three fields, asks `GET /postcode-lookup` what to expect, and checks the form filled exactly that in.
-- **Account lockout.** Three wrong passwords lock an account for good. The lockout test uses its own throwaway customer.
-- **No video.** After the cart empties, the shop re-renders in a loop. With video recording on, closing such a page can hang past the test timeout. Traces, which include a screenshot film strip, are kept for failed tests instead.
+```mermaid
+flowchart LR
+    A[npx playwright test] --> W[worker starts<br/>registers its own customer via API]
+    W --> S{session option}
+    S -->|customer / fresh-customer| T[API login → JWT<br/>into localStorage]
+    S -->|signed-out| E[empty storage]
+    T --> U[chromium · firefox · webkit · mobile-chrome]
+    E --> U
+    A --> API[api project<br/>no browser]
+```
 
-## Test coverage
+<details>
+<summary><b>📁 Project structure</b></summary>
 
-33 UI test cases and 10 API test cases. Data-driven tests expand into one test per scenario: 54 UI tests per desktop browser, 5 on mobile and 12 API tests, so 179 per full run.
+```
+├── .github/workflows/playwright.yml   CI: typecheck/lint → tests → Allure on GitHub Pages
+├── api/                               REST API clients (one per area) + response types
+│   ├── ApiClient.ts                   Base class + expectJson() status/body helper
+│   └── UsersApi.ts · ProductsApi.ts · CatalogApi.ts · AddressApi.ts
+├── components/                        Widgets used by several pages
+│   ├── NavBar.ts · Toast.ts · Pagination.ts
+│   ├── ProductGrid.ts                 The product cards
+│   └── ProductFilters.ts              Sort, search, category and brand filters (wait for the grid)
+├── data/testData.json                 Scenarios and expected values for data-driven tests
+├── fixtures/
+│   ├── pageFixtures.ts                test.extend: page objects, API clients, session + customers
+│   └── flows.ts                       Shared journeys: addProductToCart, checkoutToPayment, payAndPlaceOrder…
+├── pages/                             Page objects (BasePage, ProductListPage + one per page)
+├── tests/
+│   ├── ui/*.spec.ts                   navigation, products, product-details, cart, checkout,
+│   │                                  auth, account, contact
+│   └── api/*.api.spec.ts              products, users, catalog
+├── utils/                             env, test customers, price, sorting, postcode lookup, allure labels
+├── playwright.config.ts               Projects and reporters
+└── allurerc.mjs                       Allure 3 report settings
+```
+
+</details>
+
+## 🧪 Test coverage
+
+**33 UI test cases** and **10 API test cases**. Data-driven tests expand into one test per scenario: 54 UI tests per desktop browser, 5 on mobile and 12 API tests, so **179 per full run**.
+
+<details open>
+<summary><b>🖥️ UI tests (TC01–TC33)</b></summary>
 
 | ID   | Scenario                                                           | Feature           | Tags         |
 | ---- | ------------------------------------------------------------------ | ----------------- | ------------ |
@@ -114,6 +192,11 @@ flowchart TD
 | TC32 | Contact message sent                                               | Contact           |              |
 | TC33 | Contact validation (3 scenarios)                                   | Contact           |              |
 
+</details>
+
+<details open>
+<summary><b>🔌 API tests (API01–API10)</b></summary>
+
 | ID    | Scenario                                                       | Feature      | Tags   |
 | ----- | -------------------------------------------------------------- | ------------ | ------ |
 | API01 | `GET /products` is paginated, with the expected shape          | Products API | @smoke |
@@ -127,59 +210,23 @@ flowchart TD
 | API09 | `GET /categories/tree` nests sub-categories under their parent | Catalog API  |        |
 | API10 | Filtering products by category                                 | Catalog API  |        |
 
-## Quick start
+</details>
 
-**Requirements:** Node.js 22.18 or newer (the Allure 3 CLI needs it).
+## 🧠 Things worth knowing about the shop
 
-```bash
-npm install
-npx playwright install
-npm run test:chromium
-```
+These behaviours, found by probing the live site, shaped the framework's design:
 
-No configuration is needed: the shop is public. To point the suite at another Toolshop, for example a local Docker copy of [testsmith-io/practice-software-testing](https://github.com/testsmith-io/practice-software-testing), copy `.env.example` to `.env` and change `BASE_URL` and `API_URL`.
+| Behaviour                | How the suite handles it                                                                                                                                                                                                            |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **🔄 The data resets**   | The public site re-seeds its database from time to time and every ID changes. Tests look products up by name (`productsApi.findByName`), never by a hard-coded ID.                                                                  |
+| **⏳ Asynchronous grid** | Sorting, filtering and searching reload products from the API. Filter actions wait for that response, then for the shop's `sorting_completed` / `filter_completed` / `search_completed` marker.                                     |
+| **📮 Postcode lookup**   | The address form looks up the postcode and overwrites street, city and state, and the order API only accepts that address. The checkout flow asks `GET /postcode-lookup` what to expect and checks the form filled exactly that in. |
+| **🔒 Account lockout**   | Three wrong passwords lock an account for good. The lockout test uses its own throwaway customer.                                                                                                                                   |
+| **🎥 No video**          | After the cart empties, the shop re-renders in a loop, and with video on, closing the page can hang. Traces (with a screenshot film strip) are kept for failed tests instead.                                                       |
 
-## Commands
+## ⚙️ CI/CD
 
-| Command                                                  | What it does                                   |
-| -------------------------------------------------------- | ---------------------------------------------- |
-| `npm test`                                               | Everything: all browsers, mobile and the API   |
-| `npm run test:chromium` / `test:firefox` / `test:webkit` | One browser                                    |
-| `npm run test:mobile`                                    | Pixel 7: `@mobile` and `@smoke` tests          |
-| `npm run test:api`                                       | REST API tests only (no browser)               |
-| `npm run test:ui`                                        | All browser projects, no API project           |
-| `npm run test:smoke`                                     | `@smoke` tests on Chromium plus the API smoke  |
-| `npm run test:headed` / `test:open` / `test:debug`       | Watch, explore (UI mode) or step through tests |
-| `npm run report`                                         | Open the Playwright HTML report                |
-| `npm run test:allure` then `npm run allure:open`         | Run with Allure and open the report            |
-| `npm run typecheck` / `npm run lint` / `npm run format`  | Code quality                                   |
-
-## Project structure
-
-```
-├── .github/workflows/playwright.yml   CI: typecheck/lint → tests → Allure on GitHub Pages
-├── api/                               REST API clients (one per area) + response types
-│   ├── ApiClient.ts                   Base class + expectJson() status/body helper
-│   ├── UsersApi.ts · ProductsApi.ts · CatalogApi.ts · AddressApi.ts
-├── components/                        Widgets used by several pages
-│   ├── NavBar.ts · Toast.ts · Pagination.ts
-│   ├── ProductGrid.ts                 The product cards
-│   └── ProductFilters.ts              Sort, search, category and brand filters (wait for the grid)
-├── data/testData.json                 Scenarios and expected values for data-driven tests
-├── fixtures/
-│   ├── pageFixtures.ts                test.extend: page objects, API clients, session + customers
-│   └── flows.ts                       Shared journeys: addProductToCart, checkoutToPayment, payAndPlaceOrder…
-├── pages/                             Page objects (BasePage, ProductListPage + one per page)
-├── tests/
-│   ├── ui/*.spec.ts                   navigation, products, product-details, cart, checkout,
-│   │                                  auth, account, contact
-│   └── api/*.api.spec.ts              products, users, catalog
-├── utils/                             env, test customers, price, sorting, postcode lookup, allure labels
-├── playwright.config.ts               Projects and reporters
-└── allurerc.mjs                       Allure 3 report settings
-```
-
-## CI/CD
+Every push and pull request to `main` / `master` runs the full pipeline. It can also be started by hand from the **Actions** tab (`workflow_dispatch`).
 
 ```mermaid
 flowchart LR
@@ -187,33 +234,39 @@ flowchart LR
     B --> C[typecheck + lint]
     C --> D[playwright test<br/>all browsers + mobile + API]
     D --> E[Allure report + history cache]
-    E --> F[GitHub Pages]
-    D --> G[HTML report artifact]
+    E --> F[🌐 GitHub Pages]
+    D --> G[📦 HTML report artifact]
 ```
 
-<details>
-<summary><b>One-time setup for the repository</b></summary>
+- Runs one at a time, because the site under test is a shared public demo.
+- 2 workers and 2 retries on CI. No secrets are needed.
+- The latest Allure report is published at **[pubudugunawardhana.github.io/Toolshop-Playwright-E2E-automation-framework](https://pubudugunawardhana.github.io/Toolshop-Playwright-E2E-automation-framework/)**.
 
-**Settings → Pages:** set the source to **GitHub Actions**. No secrets are needed.
+## ✍️ Writing new tests
 
-</details>
-
-## Writing new tests
-
-1. Add locators and actions to the page object, or create a new one in `pages/` and register it in `fixtures/pageFixtures.ts`. Prefer `getByTestId(...)`.
+1. Add locators and actions to a page object, or create a new one in `pages/` and register it in `fixtures/pageFixtures.ts`. Prefer `getByTestId(...)`.
 2. Put scenarios in `data/testData.json` and loop over them in the spec.
 3. Start each test with `labelTest({ feature, story, severity })` and wrap actions in `test.step(...)`.
-4. Choose the session with `test.use({ session: 'customer' | 'fresh-customer' | 'signed-out' })`. Use `'fresh-customer'` if the test changes account data.
-5. Look products up by name through `productsApi`, never by ID: IDs change whenever the public site resets.
-6. Never use the published demo accounts for anything that changes data or could lock them.
+4. Pick the session with `test.use({ session: 'customer' | 'fresh-customer' | 'signed-out' })`. Use `'fresh-customer'` when the test changes account data.
+5. Look products up by name through `productsApi`, never by ID.
+6. Continue the ID numbering (`TC34`, `API11`, …) and add the test to the coverage tables above.
 
-## Debugging
+> [!WARNING]
+> Never use the published demo accounts for anything that changes data or could lock them.
 
-- Screenshots and traces are kept for failed tests in `test-results/`.
+## 🐞 Debugging
+
+- Screenshots and traces of failed tests are saved in `test-results/`.
 - Open a trace with `npx playwright show-trace test-results/<test>/trace.zip`. It includes the network calls to the API.
-- Step through a test with `npm run test:debug -- tests/ui/checkout.spec.ts`.
-- If many tests fail at once, check whether [practicesoftwaretesting.com](https://practicesoftwaretesting.com/) is up, or in the middle of a reset.
+- Step through a test with `npm run test:debug -- tests/ui/checkout.spec.ts`, or explore in UI mode with `npm run test:open`.
+- If many tests fail at once, check whether [practicesoftwaretesting.com](https://practicesoftwaretesting.com/) is up or in the middle of a reset.
 
-## License
+## 👤 Author
+
+**Pubudu Gunawardhana** · [@Pubudugunawardhana](https://github.com/Pubudugunawardhana)
+
+If this project helped you, consider giving it a ⭐.
+
+## 📄 License
 
 All rights reserved. This code may not be copied, modified or distributed without written permission. See [LICENSE](LICENSE).
