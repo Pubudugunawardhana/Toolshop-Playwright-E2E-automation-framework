@@ -12,7 +12,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.18-5FA04E?logo=nodedotjs&logoColor=white)
 ![ESLint](https://img.shields.io/badge/ESLint-10-4B32C3?logo=eslint&logoColor=white)
 ![Prettier](https://img.shields.io/badge/Prettier-3-F7B93E?logo=prettier&logoColor=black)
-[![License](https://img.shields.io/badge/License-All_rights_reserved-red)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 [**📊 Live report**](https://pubudugunawardhana.github.io/Toolshop-Playwright-E2E-automation-framework/) ·
 [**🚀 Quick start**](#-quick-start) ·
@@ -297,4 +297,4 @@ If this project helped you, consider giving it a ⭐.
 
 ## 📄 License
 
-All rights reserved. This code may not be copied, modified or distributed without written permission. See [LICENSE](LICENSE).
+Released under the [MIT License](LICENSE). You are free to use, copy, modify and share this code, as long as the copyright notice and license text are kept.
