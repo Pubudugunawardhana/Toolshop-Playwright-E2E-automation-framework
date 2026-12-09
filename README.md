@@ -296,6 +296,10 @@ flowchart LR
 
 If this project helped you, consider giving it a ⭐.
 
+## 🔐 Security
+
+Found a security problem in this framework? Please report it privately, as described in [SECURITY.md](SECURITY.md), instead of opening a public issue.
+
 ## 📄 License
 
 Released under the [MIT License](LICENSE). You are free to use, copy, modify and share this code, as long as the copyright notice and license text are kept.
