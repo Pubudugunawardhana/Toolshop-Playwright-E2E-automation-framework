@@ -6,6 +6,7 @@
 
 [![Playwright E2E Tests](https://github.com/Pubudugunawardhana/Toolshop-Playwright-E2E-automation-framework/actions/workflows/playwright.yml/badge.svg)](https://github.com/Pubudugunawardhana/Toolshop-Playwright-E2E-automation-framework/actions/workflows/playwright.yml)
 [![Allure Report](https://img.shields.io/badge/Allure_Report-live-FF7E3E?logo=qameta&logoColor=white)](https://pubudugunawardhana.github.io/Toolshop-Playwright-E2E-automation-framework/)
+[![Latest release](https://img.shields.io/github/v/release/Pubudugunawardhana/Toolshop-Playwright-E2E-automation-framework?logo=github&label=release)](https://github.com/Pubudugunawardhana/Toolshop-Playwright-E2E-automation-framework/releases/latest)
 
 ![Playwright](https://img.shields.io/badge/Playwright-1.65-2EAD33?logo=playwright&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
